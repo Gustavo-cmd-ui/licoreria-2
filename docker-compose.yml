@@ -1,0 +1,42 @@
+
+services:
+  database:
+    image: postgres:15-alpine
+    container_name: licoreria-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: licoreria
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: 
+      context: .
+      dockerfile: ./apps/backend/Dockerfile
+    container_name: licoreria-api
+    ports:
+      - "3002:3002"
+    environment:
+      DATABASE_URL: "postgresql://postgres:password123@database:5432/licoreria?schema=public"
+      JWT_SECRET: "strong_production_secret"
+      FRONTEND_URL: "http://localhost:3002"
+    depends_on:
+      - database
+
+  frontend:
+    build:
+      context: .
+      dockerfile: ./apps/frontend/Dockerfile
+    container_name: licoreria-web
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: "http://localhost:3002"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

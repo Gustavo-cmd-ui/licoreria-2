@@ -1,0 +1,18 @@
+[Unit]
+Description=Servicio de Licorería La Yapita
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=gustavo
+WorkingDirectory=/home/gustavo/.gemini/antigravity/scratch/licoreria
+ExecStart=/usr/bin/npm run dev
+Restart=always
+RestartSec=10
+Environment=NODE_ENV=production
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=licoreria-app
+
+[Install]
+WantedBy=multi-user.target
